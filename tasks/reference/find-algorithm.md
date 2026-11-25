@@ -1,10 +1,12 @@
 # The find algorithm and the `==` DSL
 
-All line references are to `src/methodfinder/methodfinder.py` unless noted. **Top-level
-function anchors were refreshed after the 2026-11-02 refactor (which split the old `__find`
-into `_find_impl` plus the two phase helpers `_builtins_sweep` / `_attribute_sweep`); the
-finer intra-function line ranges are approximate — trust the function names over the exact
-numbers.**
+All line references are to `src/methodfinder/methodfinder.py` unless noted, and they are
+approximate: trust the function names over the numbers. `_find_impl` holds the two phase
+helpers `_builtins_sweep` / `_attribute_sweep` and `_permutations` as nested functions, and
+`_attribute_sweep` holds `_attribute_should_be_tested` and `_pretty_print_results` (each
+has one caller, so each is nested in it); the helpers that carry a doctest or have more
+than one caller (`_repr`, `_repr_arg_list`,
+`_test_for_equality_nestedly_and_block_implicit_bool_conversion`) stay at module level.
 
 ## The DSL: why `==` and not an argument
 
@@ -35,11 +37,11 @@ skipped and only your module is searched.
 
 `_find(objects, expected_value)` (`:116`) is the testable entry point — it takes the
 expected value as a plain argument, calls `_find_impl`, and returns `sorted(set(...))` so
-results are unique and deterministic. `_find_impl` (`:129`) is a generator that, for each
+results are unique and deterministic. `_find_impl` is a generator that, for each
 **permutation** of the argument objects, delegates to two phase helpers (and may yield
 duplicates):
 
-### 1. Builtins sweep — `_builtins_sweep` (`:144`)
+### 1. Builtins sweep — `_builtins_sweep`
 
 Iterates `dir(builtins)`, skipping the ones that would do I/O, mutate state, or hang:
 `print`, `input`, `breakpoint`, `exec`, `open`, `help` (the `_BUILTINS_TO_SKIP` constant at
@@ -47,10 +49,10 @@ Iterates `dir(builtins)`, skipping the ones that would do I/O, mutate state, or 
 `try/except: pass` — most calls raise `TypeError` for wrong arity/types, and those are
 silently discarded. A call whose result passes the equality test yields `fn(arg, arg, ...)`.
 
-### 2. Attribute sweep — `_attribute_sweep` (`:204`)
+### 2. Attribute sweep — `_attribute_sweep`
 
 For the **first** object of the permutation, it walks `dir(first_object)` filtered by
-`_attribute_should_be_tested` (`:161`): public names (not starting with `_`) **plus** an
+`_attribute_should_be_tested`: public names (not starting with `_`) **plus** an
 explicit allow-list of the operator and protocol dunders worth finding — the arithmetic/
 bitwise set (`__add__`, `__mod__`, `__truediv__`, …), the full comparison set
 (`__lt__`/`__le__`/`__gt__`/`__ge__`/`__eq__`/`__ne__`), the protocol methods
@@ -85,7 +87,7 @@ gate every candidate must pass. Two deliberate behaviors:
 
 ## Permutations and mutation safety
 
-`_permutations` (`:248`) yields every ordering of the arguments (via
+`_permutations` yields every ordering of the arguments (via
 `itertools.permutations`) and **deep-copies** each argument as it goes (`:232-237`), so an
 attribute call that mutates its receiver (e.g. `list.sort`) cannot corrupt the objects for
 later candidates. Modules and strings are passed through uncopied (`:234`) — modules
@@ -95,7 +97,7 @@ are skipped in the pretty-printer (see below).
 
 ## Pretty-printing results
 
-`_pretty_print_results` (`:307`) turns a match into the string the user sees, choosing a
+`_pretty_print_results` turns a match into the string the user sees, choosing a
 representation that mirrors how a Python programmer would actually write the call:
 
 - **Single argument**: dunders already covered by a builtin are skipped so they aren't

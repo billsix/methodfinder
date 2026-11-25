@@ -98,8 +98,8 @@ class _Foo:
             ):
                 yield from _find(self.objects, expected_value=other)
                 if not any(map(inspect.ismodule, self.objects)):
-                    default_modules: Iterable[object] = [itertools, functools, math]
-                    for m in default_modules:
+                    # the default modules to search as well
+                    for m in [itertools, functools, math]:
                         yield from _find(
                             ([m] + list(self.objects)), expected_value=other
                         )
@@ -130,6 +130,216 @@ def _find_impl(objects: Iterable[object], expected_value: object) -> Iterable[st
     # get all permutations of the argument list.
     # deep copy each argument to protect against accidental mutation
     # by attribute calls
+
+    def _attribute_sweep(
+        first_object: object, rest_objects: list[object], expected_value: object
+    ) -> Iterable[str]:
+        """Yield the matching attribute accesses / calls on ``first_object``."""
+
+        def _pretty_print_results(
+            expected_value: object,
+            first_object: object,
+            rest_objects: list[object],
+            attribute: object,
+            attribute_name: str,
+        ) -> str | None:
+            # if only a single object
+            if not rest_objects:
+                # these procedures are already tested by the builtin
+                # procedures, so no need to print them out twice,
+                # nor format them specially
+                to_skip_dict: dict[str, str] = {
+                    "__abs__": "abs",
+                    "__bool__": "bool",
+                    "__repr__": "repr",
+                    "__str__": "str",
+                    "__len__": "len",
+                }
+                prefix_syntax: dict[str, str] = {"__neg__": "-"}
+                if attribute_name in prefix_syntax.keys():
+                    return (
+                        prefix_syntax[attribute_name] + "(" + _repr(first_object) + ")"
+                    )
+                elif attribute_name not in to_skip_dict.keys():
+                    return _repr(first_object) + "." + attribute_name + "()"
+            # if there are more than 1 argument
+            else:
+                if attribute_name == "__contains__":
+                    return (
+                        _repr_arg_list(rest_objects)
+                        + " in "
+                        + _repr(first_object)
+                        + os.linesep
+                        + '# to use the "in" syntax with your own type, '
+                        "override __contains__"
+                    )
+                # don't bother testing the r methods.  They have equivalent
+                # procedures where the inputs are reversed, which are already
+                # testing because of the call to permutations.
+                to_skip_list: list[str] = [
+                    "__rmod__",
+                    "__radd__",
+                    "__rtruediv__",
+                    "__ror__",
+                    "__rxor__",
+                    "__rand__",
+                    "__rfloordiv__",
+                    "__rmul__",
+                    "__round__",
+                    "__rpow__",
+                ]
+                if attribute_name in to_skip_list:
+                    return None
+                # rather than printing out the method calls
+                # for double underscore methods, instead print the
+                # syntax that implicitly calls these methods
+                infix_builtins: dict[str, str] = {
+                    "__add__": "+",
+                    "__mod__": "%",
+                    "__sub__": "-",
+                    "__mul__": "*",
+                    "__truediv__": "/",
+                    "__or__": "|",
+                    "__xor__": "^",
+                    "__and__": "&",
+                    "__eq__": "==",
+                    "__ne__": "!=",
+                    "__le__": "<=",
+                    "__lt__": "<",
+                    "__ge__": ">=",
+                    "__gt__": ">",
+                    "__pow__": "**",
+                    "__floordiv__": "//",
+                }
+
+                arg_list_to_print: str = _repr_arg_list(rest_objects)
+                if attribute_name in infix_builtins.keys():
+                    return (
+                        _repr(first_object)
+                        + infix_builtins[attribute_name]
+                        + arg_list_to_print
+                    )
+                else:
+                    return (
+                        _repr(first_object)
+                        + "."
+                        + attribute_name
+                        + "("
+                        + arg_list_to_print
+                        + ")"
+                    )
+            return None
+
+        def _attribute_should_be_tested(att: str) -> bool:
+            # public names, plus an explicit allow-list of the operator/protocol dunders
+            # worth finding.
+            return not att.startswith("_") or (
+                att
+                in [
+                    "__abs__",
+                    "__add__",
+                    "__and__",
+                    "__bool__",
+                    "__contains__",
+                    "__eq__",
+                    "__floordiv__",
+                    "__ge__",
+                    "__gt__",
+                    "__le__",
+                    "__len__",
+                    "__lt__",
+                    "__mod__",
+                    "__mul__",
+                    "__ne__",
+                    "__neg__",
+                    "__or__",
+                    "__pow__",
+                    "__radd__",
+                    "__rand__",
+                    "__repr__",
+                    "__rfloordiv__",
+                    "__rmod__",
+                    "__rmul__",
+                    "__ror__",
+                    "__round__",
+                    "__rpow__",
+                    "__rtruediv__",
+                    "__rxor__",
+                    "__str__",
+                    "__sub__",
+                    "__truediv__",
+                    "__xor__",
+                ]
+            )
+
+        # get the name of each attribute of the first object, and the associated
+        # procedure.
+        for attribute_name, attribute in [
+            (d, getattr(first_object, d))
+            for d in dir(first_object)
+            if _attribute_should_be_tested(d)
+        ]:
+            if attribute_name in ("lookfor", "info"):  # numpy.lookfor and numpy.info
+                continue
+            # getting the attribute doesn't always return a function as its
+            # value; sometimes it returns a non-function value. test to see if
+            # that value is the desired result
+            if _test_for_equality_nestedly_and_block_implicit_bool_conversion(
+                attribute, expected_value
+            ):
+                yield _repr(first_object) + "." + attribute_name
+            # if the attribute is a procedure
+            elif callable(attribute):
+                # test if applying the attribute procedure to the argument
+                # list evaluates to the desired result
+                try:
+                    # apply the attribute procedure to the remaining arguments
+                    # and test if it equals the desired result.
+                    if _test_for_equality_nestedly_and_block_implicit_bool_conversion(
+                        attribute(*rest_objects), expected_value
+                    ):
+                        result: str | None = _pretty_print_results(
+                            expected_value,
+                            first_object,
+                            rest_objects,
+                            attribute,
+                            attribute_name,
+                        )
+                        # if the returned value is not None, then we found a match!
+                        if result is not None:
+                            yield result
+                except:  # noqa: E722 -- must swallow SystemExit from probing exit()
+                    pass
+
+    def _permutations(objs: Iterable[object]) -> Iterable[Iterable[object]]:
+        """Return a list of permutations, all of which are deep copied"""
+
+        def deep_copy_iterator(perm: Iterable[object]) -> Iterable[object]:
+            for o in perm:
+                if inspect.ismodule(o) or isinstance(o, str):
+                    yield o
+                else:
+                    yield copy.deepcopy(o)
+
+        for perm in itertools.permutations(objs):
+            yield deep_copy_iterator(perm)
+
+    def _builtins_sweep(
+        first_object: object, rest_objects: list[object], expected_value: object
+    ) -> Iterable[str]:
+        """Yield ``fn(args)`` for each builtin whose call equals the desired result."""
+        for fn in filter(lambda x: x not in _BUILTINS_TO_SKIP, dir(builtins)):
+            # the builtin may take a different number of arguments than provided, or
+            # the types may not match, so calls frequently raise; discard those.
+            try:
+                arg_list: list[object] = [first_object] + rest_objects
+                if _test_for_equality_nestedly_and_block_implicit_bool_conversion(
+                    getattr(builtins, fn)(*arg_list), expected_value
+                ):
+                    yield fn + "(" + _repr_arg_list(arg_list) + ")"
+            except:  # noqa: E722 -- must swallow SystemExit from probing exit()
+                pass
+
     for first_object, *rest_objects in list(_permutations(objects)):
         yield from _builtins_sweep(first_object, rest_objects, expected_value)
         yield from _attribute_sweep(first_object, rest_objects, expected_value)
@@ -139,124 +349,6 @@ def _find_impl(objects: Iterable[object], expected_value: object) -> Iterable[st
 # filesystem, breakpoint invokes the debugger, exec/help are noisy. Every other
 # builtin is worth testing.
 _BUILTINS_TO_SKIP: list[str] = ["print", "input", "breakpoint", "exec", "open", "help"]
-
-
-def _builtins_sweep(
-    first_object: object, rest_objects: list[object], expected_value: object
-) -> Iterable[str]:
-    """Yield ``fn(args)`` for each builtin whose call equals the desired result."""
-    for fn in filter(lambda x: x not in _BUILTINS_TO_SKIP, dir(builtins)):
-        # the builtin may take a different number of arguments than provided, or
-        # the types may not match, so calls frequently raise; discard those.
-        try:
-            arg_list: list[object] = [first_object] + rest_objects
-            if _test_for_equality_nestedly_and_block_implicit_bool_conversion(
-                getattr(builtins, fn)(*arg_list), expected_value
-            ):
-                yield fn + "(" + _repr_arg_list(arg_list) + ")"
-        except:  # noqa: E722 -- must swallow SystemExit from probing exit()
-            pass
-
-
-def _attribute_should_be_tested(att: str) -> bool:
-    # public names, plus an explicit allow-list of the operator/protocol dunders
-    # worth finding.
-    return not att.startswith("_") or (
-        att
-        in [
-            "__abs__",
-            "__add__",
-            "__and__",
-            "__bool__",
-            "__contains__",
-            "__eq__",
-            "__floordiv__",
-            "__ge__",
-            "__gt__",
-            "__le__",
-            "__len__",
-            "__lt__",
-            "__mod__",
-            "__mul__",
-            "__ne__",
-            "__neg__",
-            "__or__",
-            "__pow__",
-            "__radd__",
-            "__rand__",
-            "__repr__",
-            "__rfloordiv__",
-            "__rmod__",
-            "__rmul__",
-            "__ror__",
-            "__round__",
-            "__rpow__",
-            "__rtruediv__",
-            "__rxor__",
-            "__str__",
-            "__sub__",
-            "__truediv__",
-            "__xor__",
-        ]
-    )
-
-
-def _attribute_sweep(
-    first_object: object, rest_objects: list[object], expected_value: object
-) -> Iterable[str]:
-    """Yield the matching attribute accesses / calls on ``first_object``."""
-    # get the name of each attribute of the first object, and the associated
-    # procedure.
-    for attribute_name, attribute in [
-        (d, getattr(first_object, d))
-        for d in dir(first_object)
-        if _attribute_should_be_tested(d)
-    ]:
-        if attribute_name in ("lookfor", "info"):  # numpy.lookfor and numpy.info
-            continue
-        # getting the attribute doesn't always return a function as its
-        # value; sometimes it returns a non-function value. test to see if
-        # that value is the desired result
-        if _test_for_equality_nestedly_and_block_implicit_bool_conversion(
-            attribute, expected_value
-        ):
-            yield _repr(first_object) + "." + attribute_name
-        # if the attribute is a procedure
-        elif callable(attribute):
-            # test if applying the attribute procedure to the argument
-            # list evaluates to the desired result
-            try:
-                # apply the attribute procedure to the remaining arguments
-                # and test if it equals the desired result.
-                if _test_for_equality_nestedly_and_block_implicit_bool_conversion(
-                    attribute(*rest_objects), expected_value
-                ):
-                    result: str | None = _pretty_print_results(
-                        expected_value,
-                        first_object,
-                        rest_objects,
-                        attribute,
-                        attribute_name,
-                    )
-                    # if the returned value is not None, then we found a match!
-                    if result is not None:
-                        yield result
-            except:  # noqa: E722 -- must swallow SystemExit from probing exit()
-                pass
-
-
-def _permutations(objs: Iterable[object]) -> Iterable[Iterable[object]]:
-    """Return a list of permutations, all of which are deep copied"""
-
-    def deep_copy_iterator(perm: Iterable[object]) -> Iterable[object]:
-        for o in perm:
-            if inspect.ismodule(o) or isinstance(o, str):
-                yield o
-            else:
-                yield copy.deepcopy(o)
-
-    for perm in itertools.permutations(objs):
-        yield deep_copy_iterator(perm)
 
 
 def _test_for_equality_nestedly_and_block_implicit_bool_conversion(
@@ -284,11 +376,9 @@ def _test_for_equality_nestedly_and_block_implicit_bool_conversion(
         # will not be putting in more than 100 elements
         # if it's not an iterator, an exception will be thrown
 
-        o1_iter: Iterable[object] = cast(Iterable[object], o1)
-        o2_iter: Iterable[object] = cast(Iterable[object], o2)
-
         for e1, e2 in itertools.zip_longest(
-            itertools.islice(o1_iter, 100), itertools.islice(o2_iter, 100)
+            itertools.islice(cast(Iterable[object], o1), 100),
+            itertools.islice(cast(Iterable[object], o2), 100),
         ):
             if not _test_for_equality_nestedly_and_block_implicit_bool_conversion(
                 e1, e2
@@ -302,96 +392,6 @@ def _test_for_equality_nestedly_and_block_implicit_bool_conversion(
         # conversion of values to bools, which returns
         # way too many useless results for the purpose of methodfinder
         return (type(o1) is type(o2)) and (o1 == o2)
-
-
-def _pretty_print_results(
-    expected_value: object,
-    first_object: object,
-    rest_objects: list[object],
-    attribute: object,
-    attribute_name: str,
-) -> str | None:
-    # if only a single object
-    if not rest_objects:
-        # these procedures are already tested by the builtin
-        # procedures, so no need to print them out twice,
-        # nor format them specially
-        to_skip_dict: dict[str, str] = {
-            "__abs__": "abs",
-            "__bool__": "bool",
-            "__repr__": "repr",
-            "__str__": "str",
-            "__len__": "len",
-        }
-        prefix_syntax: dict[str, str] = {"__neg__": "-"}
-        if attribute_name in prefix_syntax.keys():
-            return prefix_syntax[attribute_name] + "(" + _repr(first_object) + ")"
-        elif attribute_name not in to_skip_dict.keys():
-            return _repr(first_object) + "." + attribute_name + "()"
-    # if there are more than 1 argument
-    else:
-        if attribute_name == "__contains__":
-            return (
-                _repr_arg_list(rest_objects)
-                + " in "
-                + _repr(first_object)
-                + os.linesep
-                + '# to use the "in" syntax with your own type, override __contains__'
-            )
-        # don't bother testing the r methods.  They have equivalent
-        # procedures where the inputs are reversed, which are already
-        # testing because of the call to permutations.
-        to_skip_list: list[str] = [
-            "__rmod__",
-            "__radd__",
-            "__rtruediv__",
-            "__ror__",
-            "__rxor__",
-            "__rand__",
-            "__rfloordiv__",
-            "__rmul__",
-            "__round__",
-            "__rpow__",
-        ]
-        if attribute_name in to_skip_list:
-            return None
-        # rather than printing out the method calls
-        # for double underscore methods, instead print the
-        # syntax that implicitly calls these methods
-        infix_builtins: dict[str, str] = {
-            "__add__": "+",
-            "__mod__": "%",
-            "__sub__": "-",
-            "__mul__": "*",
-            "__truediv__": "/",
-            "__or__": "|",
-            "__xor__": "^",
-            "__and__": "&",
-            "__eq__": "==",
-            "__ne__": "!=",
-            "__le__": "<=",
-            "__lt__": "<",
-            "__ge__": ">=",
-            "__gt__": ">",
-            "__pow__": "**",
-            "__floordiv__": "//",
-        }
-
-        arg_list_to_print: str = _repr_arg_list(rest_objects)
-        if attribute_name in infix_builtins.keys():
-            return (
-                _repr(first_object) + infix_builtins[attribute_name] + arg_list_to_print
-            )
-        else:
-            return (
-                _repr(first_object)
-                + "."
-                + attribute_name
-                + "("
-                + arg_list_to_print
-                + ")"
-            )
-    return None
 
 
 def _repr(o: object) -> str:
