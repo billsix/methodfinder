@@ -31,12 +31,6 @@ import numpy as np
 from methodfinder.methodfinder import _find, find
 
 
-def capture_find(objects: list[object], expected: object) -> list[str]:
-    """Return the exact lines ``find(*objects) == expected`` prints."""
-    buffer: io.StringIO = io.StringIO()
-    with contextlib.redirect_stdout(buffer):
-        find(*objects) == expected  # noqa: B015 -- the == IS the query (DSL)
-    return buffer.getvalue().splitlines()
 
 
 # (objects, expected) battery. Deliberately wide: every sweep, operator,
@@ -81,6 +75,14 @@ CASES: list[tuple[list[object], object]] = [
 
 
 def main() -> int:
+
+    def capture_find(objects: list[object], expected: object) -> list[str]:
+        """Return the exact lines ``find(*objects) == expected`` prints."""
+        buffer: io.StringIO = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            find(*objects) == expected  # noqa: B015 -- the == IS the query (DSL)
+        return buffer.getvalue().splitlines()
+
     if len(sys.argv) != 2:
         print("usage: diff_output.py <output-file>", file=sys.stderr)
         return 2
@@ -95,8 +97,7 @@ def main() -> int:
             lines.append(f"    <RAISED {type(exc).__name__}: {exc}>")
         # also exercise the un-sugared _find directly (no default-module inject)
         try:
-            direct: list[str] = list(_find(objects, expected))
-            lines.append(f"    _find -> {direct!r}")
+            lines.append(f"    _find -> {list(_find(objects, expected))!r}")
         except Exception as exc:  # noqa: BLE001
             lines.append(f"    _find <RAISED {type(exc).__name__}: {exc}>")
     with open(out_path, "w") as f:
