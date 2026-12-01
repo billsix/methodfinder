@@ -11,12 +11,11 @@
 # What each package is for:
 #   python3{,-pip,-setuptools,-wheel} -- interpreter + the editable-install build backend
 #                                        (Python 3.12+ venvs no longer seed setuptools, so
-#                                        the venv's offline `uv pip install -e .` needs it).
+#                                        the venv's offline `pip install -e .` needs it).
 #   python3-numpy -- a TEST-ONLY dependency: methodfinder-test.py and the numpy doctests
 #                    need it, but the library itself has NO runtime dependencies. From dnf
 #                    so the --system-site-packages venv sees it without a PyPI download.
 #   ruff, ty      -- the format + type-check gate (replaces the old black hook).
-#   uv            -- the offline editable self-install at container start (shell.sh).
 #   git, tmux, which -- dev conveniences / tooling the entrypoint scripts rely on.
 #
 # Several dnf calls, so accumulate a non-zero exit if any fails (don't let a later
@@ -41,7 +40,6 @@ dnf install -y \
     ruff \
     tmux \
     ty \
-    uv \
     which || status=1
 
 exit $status

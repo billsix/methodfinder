@@ -81,7 +81,7 @@ format: image ## (container) ruff check --fix + ruff format + ty over src (entry
 		$(FILES_TO_MOUNT) \
 		$(CONTAINER_NAME) \
 		-c 'set -e; source /venv/bin/activate; cd /methodfinder; \
-		    uv pip install --python $$(which python) --no-deps --no-index --no-build-isolation -e .; \
+		    pip install --quiet --no-deps --no-index --no-build-isolation -e .; \
 		    bash /format.sh'
 
 # Read-only type gate: ty (no --fix) + the annotate-every-binding checker.
@@ -92,7 +92,7 @@ type-check: image ## (container) ty + local-annotation check over src (entrypoin
 		$(FILES_TO_MOUNT) \
 		$(CONTAINER_NAME) \
 		-c 'set -e; source /venv/bin/activate; cd /methodfinder; \
-		    uv pip install --python $$(which python) --no-deps --no-index --no-build-isolation -e .; \
+		    pip install --quiet --no-deps --no-index --no-build-isolation -e .; \
 		    bash /type-check.sh'
 
 # Run the test suite INSIDE the container. The hyphenated test file is run directly (NOT

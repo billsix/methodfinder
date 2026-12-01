@@ -18,7 +18,7 @@ base-only, no GUI/docs/jupyter/emacs groups. Run everything through `make` (labe
 `[HOST]` runs on your machine, which builds/launches the container):
 
 ```sh
-make image        # [HOST] build the OCI image (Fedora 45 + python3/numpy/ruff/ty/uv)
+make image        # [HOST] build the OCI image (Fedora 45 + python3/numpy/ruff/ty)
 make shell        # [HOST] interactive container shell (editable self-install done on entry)
 make format       # [HOST] (container) ruff check --fix + ruff format + ty over src/
 make type-check   # [HOST] (container) ty + annotate-every-binding checker over src/

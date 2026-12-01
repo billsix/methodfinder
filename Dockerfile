@@ -23,12 +23,15 @@ RUN --mount=type=cache,target=/var/cache/libdnf5 \
 
 # A --system-site-packages venv so the dnf-installed numpy is visible to it without a
 # PyPI download. setuptools/wheel are the BUILD backend for the editable install that
-# shell.sh runs offline (`uv pip install --no-index --no-build-isolation -e .`, which by
+# shell.sh runs offline (`pip install --no-index --no-build-isolation -e .`, which by
 # design installs no build-system.requires) -- Python 3.12+ venvs no longer seed
 # setuptools, so bake it in or that install fails with ModuleNotFoundError.
+# --force-reinstall gives the venv its own copies even though dnf's are visible. pip's
+# check for a newer pip needs the network, and the shell entries run offline.
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN python3 -m venv --system-site-packages /venv/ && \
     export VIRTUAL_ENV_DISABLE_PROMPT=1 && source /venv/bin/activate && \
-    uv pip install setuptools wheel --python /venv/bin/python
+    pip install --force-reinstall setuptools wheel
 
 # Bake methodfinder's own source and editable-install it offline at BUILD time, into the
 # same path (/methodfinder) the `make shell` bind mount uses. This keeps an exported image
@@ -39,6 +42,6 @@ COPY pyproject.toml setup.py LICENSE.txt README.md /methodfinder/
 COPY src /methodfinder/src
 RUN export VIRTUAL_ENV_DISABLE_PROMPT=1 && source /venv/bin/activate && \
     cd /methodfinder && \
-    uv pip install --python /venv/bin/python --no-deps --no-index --no-build-isolation -e .
+    pip install --no-deps --no-index --no-build-isolation -e .
 
 ENTRYPOINT ["/entrypoint.sh"]
