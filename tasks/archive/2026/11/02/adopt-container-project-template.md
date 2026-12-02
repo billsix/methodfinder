@@ -1,9 +1,13 @@
 # Adopt the container-per-project template (Dockerfile + Makefile + entrypoint/)
 
 **Status:** done — work committed; archived 2026-11-02.
+
 **Priority:** 4
+
 **Difficulty:** 4
+
 **Created:** 2026-10-27 (William Emerison Six <billsix@gmail.com>)
+
 **Updated:** 2026-11-02 (William Emerison Six <billsix@gmail.com>)
 
 ## BLUF

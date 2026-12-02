@@ -1,6 +1,7 @@
 # methodfinder — architecture overview
 
 **Repo:** github.com/billsix/methodfinder
+
 **What it is:** a tiny (single-module, ~390-line) Python library that answers the
 question *"I know the inputs and the output, but I forget the name of the function that
 connects them."* You hand it the argument(s) and the expected result, and it prints every

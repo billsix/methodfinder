@@ -3,9 +3,13 @@
 **Status:** proposed — needs go-ahead. Dependency **satisfied**: adopt-container-project-template is
 done (archived 2026-11-02 at `tasks/archive/2026/11/02/adopt-container-project-template.md`), so
 methodfinder now has a `make test` target — this task is **unblocked**.
+
 **Priority:** 5
+
 **Difficulty:** 3
+
 **Created:** 2026-10-27 (William Emerison Six <billsix@gmail.com>)
+
 **Updated:** 2026-10-27 (William Emerison Six <billsix@gmail.com>)
 
 ## BLUF

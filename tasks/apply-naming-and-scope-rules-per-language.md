@@ -1,9 +1,13 @@
 # Apply the naming and scope rules, per language (bash)
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 7 (a readability sweep with no deadline)
+
 **Difficulty:** 3 (6 tracked files in the languages below; the judgment is in which leads to leave alone)
+
 **Created:** 2026-11-25 (William Emerison Six <billsix@gmail.com>: "make a task in all of my repos for my projects in /mnt/sda1 to apply them, per language", and the same day "make a task for all of them, but only start work on hanoi and spimulator").
+
 **Source:** github.com/billsix/towersofhanoi `tasks/apply-naming-and-scope-rules-per-language-across-repositories.md` (the fleet task that wrote this one).
 
 ## BLUF

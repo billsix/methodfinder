@@ -3,9 +3,13 @@
 **Status:** done 2026-11-02 — applied A1+A2+B7 (behavior-preserving) and B5 (the comparison
 operators, behavior-changing); declined B3/B4/B6. Verified and committed (behavior-preserving +
 behavior-changing commits); archived 2026-11-02.
+
 **Priority:** 6
+
 **Difficulty:** 5
+
 **Created:** 2026-11-02 (William Emerison Six <billsix@gmail.com>)
+
 **Updated:** 2026-11-02 (William Emerison Six <billsix@gmail.com>)
 
 ## BLUF

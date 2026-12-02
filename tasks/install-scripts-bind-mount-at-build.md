@@ -1,9 +1,13 @@
 # Bind-mount build-only install scripts into their RUN instead of COPYing them
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 6
+
 **Difficulty:** 2
+
 **Created:** 2026-11-26 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** github.com/billsix/runClaudeInContainer `tasks/reference/build-time-bind-mounts-for-install-scripts.md` (the research and its measurements)
 
 ## BLUF

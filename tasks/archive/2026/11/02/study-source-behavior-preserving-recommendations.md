@@ -3,9 +3,13 @@
 **Status:** done 2026-11-02 — the high-confidence behavior-preserving subset was applied and
 verified (staged, not committed); larger/behavior-changing items are deferred to
 [[refactor-methodfinder-deferred]]. Archive owed after the maintainer's work commit.
+
 **Priority:** 5
+
 **Difficulty:** 5
+
 **Created:** 2026-11-02 (William Emerison Six <billsix@gmail.com>)
+
 **Updated:** 2026-11-02 (William Emerison Six <billsix@gmail.com>)
 
 ## BLUF

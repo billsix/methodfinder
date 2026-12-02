@@ -3,9 +3,13 @@
 **Status:** parked — no action now. methodfinder is not published and there's no plan to publish
 yet, so the versioning/changelog convention requires neither tag reconciliation nor a `CHANGELOG.md`.
 Revisit only if/when it is published. (William Emerison Six <billsix@gmail.com>, 2026-11-02.)
+
 **Priority:** 9
+
 **Difficulty:** 2
+
 **Created:** 2026-11-02 (William Emerison Six <billsix@gmail.com>)
+
 **Updated:** 2026-11-02 (William Emerison Six <billsix@gmail.com>)
 
 ## BLUF

@@ -1,6 +1,7 @@
 # Test the `shell-exec` usage guard in make, not the shell
 
 **Done:** 2026-12-02 (decision: William Emerison Six <billsix@gmail.com>, 2026-12-02)
+
 **Part of:** the fleet fan-out github.com/billsix/runClaudeInContainer `tasks/archive/2026/12/02/fix-shell-exec-cmd-guard.md`
 
 The `shell-exec` usage guard was a shell test, `@[ -n "$(SCRIPT)$(CMD)" ] || { echo ...; exit 2; }`,
