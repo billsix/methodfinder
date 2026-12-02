@@ -1,0 +1,13 @@
+# mdformat settings, read by entrypoint/format-markdown.sh (`make format`) and by a hand
+# run of `mdformat FILE`. github.com/billsix/runClaudeInContainer
+# tasks/reference/soft-line-length.md has the reasons.
+wrap = 88
+number = true
+end_of_line = "lf"
+exclude = [
+    "tasks/review/**",
+    "**/elpa/**",
+]
+
+[plugin.tables]
+compact_tables = true

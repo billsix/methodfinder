@@ -1,0 +1,13 @@
+# mdformat and its plugins for `make format`, every package pinned (transitive included).
+# Regenerate: in a fresh venv, `pip install mdformat mdformat-gfm mdformat-tables
+# mdformat-frontmatter`, check `pip check`, then `pip freeze`. Installed by
+# entrypoint/install-mdformat.sh. Canonical copy: github.com/billsix/runClaudeInContainer.
+markdown-it-py==3.0.0
+mdformat==0.7.22
+mdformat-frontmatter==2.1.2
+mdformat-gfm==1.0.0
+mdformat-tables==1.0.0
+mdit-py-plugins==0.7.0
+mdurl==0.1.2
+ruamel.yaml==0.19.1
+wcwidth==0.9.5
