@@ -1,12 +1,14 @@
 # mdformat and its plugins for `make format`, every package pinned (transitive included).
-# Regenerate: in a fresh venv, `pip install mdformat mdformat-gfm mdformat-tables
-# mdformat-frontmatter`, check `pip check`, then `pip freeze`. Installed by
+# Regenerate: in a fresh venv, `pip install mdformat mdformat-gfm mdformat-frontmatter`,
+# check `pip check`, then `pip freeze`. Never add mdformat-tables: mdformat-gfm 1.0
+# ships its own `tables` plugin, the two register the same name, and which one loads
+# depends on the directory order of site-packages; mdformat-tables ignores
+# `[plugin.tables] compact_tables` and pads every table. Installed by
 # entrypoint/install-mdformat.sh. Canonical copy: github.com/billsix/runClaudeInContainer.
 markdown-it-py==3.0.0
 mdformat==0.7.22
 mdformat-frontmatter==2.1.2
 mdformat-gfm==1.0.0
-mdformat-tables==1.0.0
 mdit-py-plugins==0.7.0
 mdurl==0.1.2
 ruamel.yaml==0.19.1
