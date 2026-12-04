@@ -55,14 +55,14 @@ class TestMethodFinder(unittest.TestCase):
     def test_zip2(self):
         self.assertListEqual(
             methodfinder._find(
-                [itertools, [1, 2], [3, 4]], expected_value=[[1, 3], [2, 4]]
+                [itertools, [1, 2], [3, 4]], expected_value=[[1, 3], [2, 4]],
             ),
             ["itertools.zip_longest([1, 2], [3, 4])"],
         )
 
     def test_len(self):
         self.assertListEqual(
-            methodfinder._find([[]], expected_value=0), ["len([])", "sum([])"]
+            methodfinder._find([[]], expected_value=0), ["len([])", "sum([])"],
         )
 
     def test_any(self):
@@ -79,7 +79,7 @@ class TestMethodFinder(unittest.TestCase):
 
     def test_add(self):
         self.assertListEqual(
-            methodfinder._find([-1, 3], expected_value=2), ["-1%3", "-1+3", "3+-1"]
+            methodfinder._find([-1, 3], expected_value=2), ["-1%3", "-1+3", "3+-1"],
         )
 
     def test_divide(self):
