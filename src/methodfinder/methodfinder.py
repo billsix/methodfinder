@@ -101,7 +101,8 @@ class _Foo:
                     # the default modules to search as well
                     for m in [itertools, functools, math]:
                         yield from _find(
-                            ([m] + list(self.objects)), expected_value=other
+                            ([m] + list(self.objects)),
+                            expected_value=other,
                         )
 
         for x in sorted(set(to_output())):
@@ -132,7 +133,9 @@ def _find_impl(objects: Iterable[object], expected_value: object) -> Iterable[st
     # by attribute calls
 
     def _attribute_sweep(
-        first_object: object, rest_objects: list[object], expected_value: object
+        first_object: object,
+        rest_objects: list[object],
+        expected_value: object,
     ) -> Iterable[str]:
         """Yield the matching attribute accesses / calls on ``first_object``."""
 
@@ -285,7 +288,8 @@ def _find_impl(objects: Iterable[object], expected_value: object) -> Iterable[st
             # value; sometimes it returns a non-function value. test to see if
             # that value is the desired result
             if _test_for_equality_nestedly_and_block_implicit_bool_conversion(
-                attribute, expected_value
+                attribute,
+                expected_value,
             ):
                 yield _repr(first_object) + "." + attribute_name
             # if the attribute is a procedure
@@ -296,7 +300,8 @@ def _find_impl(objects: Iterable[object], expected_value: object) -> Iterable[st
                     # apply the attribute procedure to the remaining arguments
                     # and test if it equals the desired result.
                     if _test_for_equality_nestedly_and_block_implicit_bool_conversion(
-                        attribute(*rest_objects), expected_value
+                        attribute(*rest_objects),
+                        expected_value,
                     ):
                         result: str | None = _pretty_print_results(
                             expected_value,
@@ -325,7 +330,9 @@ def _find_impl(objects: Iterable[object], expected_value: object) -> Iterable[st
             yield deep_copy_iterator(perm)
 
     def _builtins_sweep(
-        first_object: object, rest_objects: list[object], expected_value: object
+        first_object: object,
+        rest_objects: list[object],
+        expected_value: object,
     ) -> Iterable[str]:
         """Yield ``fn(args)`` for each builtin whose call equals the desired result."""
         for fn in filter(lambda x: x not in _BUILTINS_TO_SKIP, dir(builtins)):
@@ -334,7 +341,8 @@ def _find_impl(objects: Iterable[object], expected_value: object) -> Iterable[st
             try:
                 arg_list: list[object] = [first_object] + rest_objects
                 if _test_for_equality_nestedly_and_block_implicit_bool_conversion(
-                    getattr(builtins, fn)(*arg_list), expected_value
+                    getattr(builtins, fn)(*arg_list),
+                    expected_value,
                 ):
                     yield fn + "(" + _repr_arg_list(arg_list) + ")"
             except:  # noqa: E722 -- must swallow SystemExit from probing exit()
@@ -352,7 +360,8 @@ _BUILTINS_TO_SKIP: list[str] = ["print", "input", "breakpoint", "exec", "open", 
 
 
 def _test_for_equality_nestedly_and_block_implicit_bool_conversion(
-    o1: object, o2: object
+    o1: object,
+    o2: object,
 ) -> bool:
     """Test objects, or sequences, for equality. Sequences are tested
     recursively. Blocks implicit conversion of values to bools.
@@ -381,7 +390,8 @@ def _test_for_equality_nestedly_and_block_implicit_bool_conversion(
             itertools.islice(cast(Iterable[object], o2), 100),
         ):
             if not _test_for_equality_nestedly_and_block_implicit_bool_conversion(
-                e1, e2
+                e1,
+                e2,
             ):
                 return False
         return True
