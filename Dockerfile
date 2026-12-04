@@ -13,8 +13,8 @@ COPY entrypoint/entrypoint.sh /entrypoint.sh
 # the script must not depend on); `dnf upgrade` also runs here, in its own earlier layer
 # before the dotfiles COPY would matter. See entrypoint/01-install-base.sh for what each
 # package is for.
-COPY entrypoint/01-install-base.sh /usr/local/bin/
-RUN --mount=type=cache,target=/var/cache/libdnf5 \
+RUN --mount=type=bind,source=entrypoint/01-install-base.sh,target=/usr/local/bin/01-install-base.sh \
+    --mount=type=cache,target=/var/cache/libdnf5 \
     --mount=type=cache,target=/var/lib/dnf \
     echo "keepcache=True" >> /etc/dnf/dnf.conf && \
     dnf upgrade -y && \
