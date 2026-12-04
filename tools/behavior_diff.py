@@ -31,8 +31,6 @@ import numpy as np
 from methodfinder.methodfinder import _find, find
 
 
-
-
 # (objects, expected) battery. Deliberately wide: every sweep, operator,
 # value-attribute, __contains__, prefix/infix rendering, the bool-coercion
 # block, nested-iterable equality, permutations, and the numpy path.
