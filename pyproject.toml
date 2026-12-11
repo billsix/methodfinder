@@ -34,7 +34,13 @@ line-length = 88
 extend-exclude = ["*-test.py"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I"]
+select = [
+    "E",
+    "F",
+    "I",
+    # Shadowing a builtin is an error (the shared Python coding standard).
+    "A001", "A002", "A005", "PLR1704", "PLW2901", "F402",
+]
 
 [tool.ty.src]
 # ty does not honor ruff extend-exclude; exclude the migrate-task-owned test file here too.
