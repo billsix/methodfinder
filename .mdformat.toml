@@ -1,13 +1,11 @@
 # mdformat settings, read by entrypoint/format-markdown.sh (`make format`) and by a hand
 # run of `mdformat FILE`. github.com/billsix/runClaudeInContainer
-# tasks/reference/soft-line-length.md has the reasons.
+# tasks/reference/soft-line-length.md has the reasons. The paths to leave alone are in
+# .mdformat-exclude, not an `exclude` key here: mdformat refuses that key below Python
+# 3.13, and the EL9 images have 3.11.
 wrap = 88
 number = true
 end_of_line = "lf"
-exclude = [
-    "tasks/review/**",
-    "**/elpa/**",
-]
 
 [plugin.tables]
 compact_tables = true
