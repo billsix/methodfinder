@@ -9,7 +9,9 @@ CONTAINER_NAME = methodfinder
 # behavior -- on a normal host. Overridable: make test PODMAN_RUN_FLAGS='--cgroups=disabled'.
 # On `run` lines only, never `build` (podman build rejects --cgroups). Convention:
 # runClaudeInContainer tasks/reference/nested-podman-design.md.
-PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),--cgroups=disabled)
+# Only where the cgroup tree is read-only (an older host stack); elsewhere a nested run keeps
+# its cgroup, so --memory, --cpus, --pids-limit and podman stats work.
+PODMAN_RUN_FLAGS ?= $(if $(filter 1,$(NESTED_PODMAN)),$(if $(shell test -w /sys/fs/cgroup/cgroup.subtree_control || echo ro),--cgroups=disabled))
 
 TMUX_FILE := $(HOME)/.tmux.conf
 TMUX_REAL_PATH := $(shell readlink -f $(TMUX_FILE))
