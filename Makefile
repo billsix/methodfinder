@@ -113,6 +113,10 @@ image-export: ## export the OCI image to a timestamped tar in the repo root
 image-import: ## import an OCI image tar: make image-import FILE=foo.tar
 	$(CONTAINER_CMD) load -i $(FILE)
 
+# Lists each target whose line carries a "## description" comment, such as
+# "image: ## Build the image". The pattern matches a target name (letters, digits,
+# "_", "-") and a colon, then "## " and the text; awk splits each match at
+# ":...## " into the name and the description.
 .PHONY: help
 help:
 	@grep --extended-regexp '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
