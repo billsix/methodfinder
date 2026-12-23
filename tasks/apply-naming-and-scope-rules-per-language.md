@@ -1,6 +1,6 @@
 # Apply the naming and scope rules, per language (bash)
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress (branch `naming-and-scope-2026-12-23`)
 
 **Priority:** 7 (a readability sweep with no deadline)
 
@@ -85,7 +85,14 @@ This task keeps the repository's other shell scripts.
   type-check or build, tests), and record the result.
 - [ ] Write the done-record: what changed, what was left alone and why, per language.
 
-## Open questions
+## Decisions (2026-12-23)
 
-None recorded. Scope (the first plan step) is the executor's call under the whose-code
-rule; ask only if a tree's authorship is unclear.
+Go-ahead from William Emerison Six <billsix@gmail.com>, 2026-12-23, with open questions
+left to the agent's discretion. The agent decided:
+
+1. **In scope:** the shell scripts in `entrypoint/`, and a second look at the Python.
+   The Python was swept on 2026-11-25
+   (`tasks/archive/2026/11/25/apply-2026-11-06-naming-and-scope-rules.md`), so only
+   leads that appeared since count.
+2. **Out:** `tools/check_local_annotations.py`, a copy of the canonical tool in
+   github.com/billsix/runClaudeInContainer.
