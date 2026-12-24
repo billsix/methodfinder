@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Rewrap the repo's tracked Markdown with mdformat. Run from the repo root.
+# Rewrap the repo's Markdown with mdformat: every file git tracks, and every new one it
+# does not ignore, so a file is formatted before its first commit. Run from the repo root.
 #
 # Width, list numbering and table style are in the root .mdformat.toml, so this script
 # and a hand run of `mdformat FILE` agree. The paths to leave alone (vendored trees,
 # frozen tasks/review/ records) are in the root .mdformat-exclude, one git glob per
 # line, because mdformat refuses .mdformat.toml's `exclude` key below Python 3.13 and
-# the EL9 images have 3.11. A repo without that file formats every tracked .md.
+# the EL9 images have 3.11. A repo without that file formats every .md.
 # mdformat renders each file before and after and refuses to write one whose HTML
 # would change. Inside a container image mdformat must be installed
 # (entrypoint/install-mdformat.sh), so a missing or broken one fails there; on a host
@@ -31,4 +32,10 @@ if [ -f .mdformat-exclude ]; then
         esac
     done <.mdformat-exclude
 fi
-git -c safe.directory='*' ls-files -z -- '*.md' "${excludes[@]}" | xargs -0 -r mdformat
+# A deleted file is listed until its deletion is staged, and mdformat formats nothing at
+# all when it is given a name that does not exist.
+git -c safe.directory='*' ls-files -z --cached --others --exclude-standard \
+    -- '*.md' "${excludes[@]}" |
+    while IFS= read -r -d '' file; do
+        if [ -e "$file" ]; then printf '%s\0' "$file"; fi
+    done | xargs -0 -r mdformat
