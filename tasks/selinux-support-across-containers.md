@@ -41,7 +41,7 @@ works, on a host where `getenforce` prints `Enforcing`.
 - SELinux flags on container runs: 0
 
 A mount with neither label is correct when its container runs with `label=disable`, and
-for a socket, which must not be relabelled.
+for a socket, which must not be relabeled.
 
 ## Plan
 

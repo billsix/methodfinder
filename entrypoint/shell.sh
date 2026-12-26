@@ -1,6 +1,6 @@
 # Fail-fast setup: a failed step (venv activate, editable install) aborts rather than
 # dropping you into / running a shell-exec script against a half-set-up tree. The final
-# `exec bash` is a FRESH bash not under -e, so interactive/script behaviour is unchanged.
+# `exec bash` is a FRESH bash not under -e, so interactive/script behavior is unchanged.
 # `set -e` only (no -u).
 set -e
 export VIRTUAL_ENV_DISABLE_PROMPT=1
