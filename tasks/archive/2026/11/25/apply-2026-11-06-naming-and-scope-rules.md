@@ -8,12 +8,13 @@ on 2026-11-25 as the second repository of six, after the mvp task.
 ## What this did
 
 Five rules entered the shared Python standard on 2026-11-06
-(github.com/billsix/runClaudeInContainer, `tasks/reference/python-coding-standard.md`:
-"Inline a value used once, and name it in a comment instead of a binding" and "What
-earns an extraction"): inline a binding used once; a binding used twice does not
-automatically earn a name; declare a name at the point of use; nest a helper with one
-caller inside that caller; shadow deliberately when nesting. The task surveyed
-`src/methodfinder/` and `tools/` and refactored without changing behaviour.
+(github.com/billsix/runClaudeInContainer,
+`tasks/reference/coding-standards/python-coding-standard.md`: "Inline a value used once,
+and name it in a comment instead of a binding" and "What earns an extraction"): inline a
+binding used once; a binding used twice does not automatically earn a name; declare a
+name at the point of use; nest a helper with one caller inside that caller; shadow
+deliberately when nesting. The task surveyed `src/methodfinder/` and `tools/` and
+refactored without changing behaviour.
 
 ## Decisions
 
