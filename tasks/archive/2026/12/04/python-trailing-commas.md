@@ -7,10 +7,10 @@
 
 The shared Python coding standard says a wrapped call, signature or display stacks its
 items one per line, by a trailing comma after the last item
-(github.com/billsix/runClaudeInContainer `tasks/reference/python-coding-standard.md`, "A
-wrapped call stacks its arguments one per line"). The shared tool
-`add_trailing_commas.py` (same repository, `tasks/reference/`) added the commas, and
-`ruff format` stacked them.
+(github.com/billsix/runClaudeInContainer
+`tasks/reference/coding-standards/python-coding-standard.md`, "A wrapped call stacks its
+arguments one per line"). The shared tool `add_trailing_commas.py` (same repository,
+`tasks/reference/`) added the commas, and `ruff format` stacked them.
 
 - **Scope:** every tracked `.py` file: `src/`, `setup.py` and `tools/behavior_diff.py`.
   Left out: `tools/check_local_annotations.py`, a shared tool kept byte-identical to its

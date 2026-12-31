@@ -75,7 +75,7 @@ questions). This is a study/recommendation task, not an edit task.
    (`~/.claude/reference/recursive-design.md`), total dispatch over open conditionals,
    extract-a- function criteria, expression-vs-mutate
    (`~/.claude/reference/code-style-conventions.md`,
-   `~/.claude/reference/python-coding-standard.md`). Distinguish **true
+   `~/.claude/reference/coding-standards/python-coding-standard.md`). Distinguish **true
    behavior-preserving** candidates from anything that would shift output.
 3. **Write each recommendation into this doc** (a `## Findings` section), one per item:
    what + where (function + anchor), why it's clearer/better, the
